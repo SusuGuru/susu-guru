@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String         @id @default(cuid())
+  email     String         @unique
+  password  String
+  sessions  Session[]
+  profile   Profile?
+  programme Programme?
+  entries   Entry[]
+  files     UploadedFile[]
+}
+
+model Session {
+  digest  String   @id
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires DateTime
+
+  @@index([userId])
+}
+
+model Attempt {
+  digest String   @id
+  count  Int
+  until  DateTime
+}
+
+model Profile {
+  userId       String @id
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  preferred    String
+  introduction String
+  headline     String
+  aspirations  String
+  currency     String
+  zone         String
+}
+
+model Programme {
+  userId  String   @id
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  start   String
+  end     String
+  pillars Pillar[]
+}
+
+model Pillar {
+  id        String    @id @default(cuid())
+  userId    String
+  programme Programme @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  name      String
+  entries   Entry[]
+
+  @@unique([userId, name])
+}
+
+/// Shared dated record for goals, tasks, milestones, journals, spiritual records,
+/// courses, qualifications, experiences, applications, CVs, portfolio, wellbeing,
+/// projects, archive and calendar. Kind-specific writing fields live in details.
+model Entry {
+  id           String         @id @default(cuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  area         String
+  kind         String
+  title        String
+  body         String
+  tags         String
+  date         String
+  time         String
+  deadline     String
+  priority     String
+  status       String
+  progress     Int
+  details      Json
+  parentId     String?
+  parent       Entry?         @relation("children", fields: [parentId], references: [id], onDelete: SetNull)
+  children     Entry[]        @relation("children")
+  pillarId     String?
+  pillar       Pillar?        @relation(fields: [pillarId], references: [id], onDelete: SetNull)
+  habit        Habit?
+  finance      Finance?
+  history      Revision[]
+  files        UploadedFile[]
+  notification Notification?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([userId, area, date])
+  @@index([parentId])
+  @@index([pillarId])
+}
+
+model Habit {
+  entryId  String     @id
+  entry    Entry      @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  weekdays Int[]
+  logs     HabitLog[]
+}
+
+model HabitLog {
+  entryId String
+  habit   Habit  @relation(fields: [entryId], references: [entryId], onDelete: Cascade)
+  date    String
+
+  @@id([entryId, date])
+}
+
+/// Transactions, savings, contributions, investments, budgets and obligations.
+model Finance {
+  entryId  String   @id
+  entry    Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  currency String
+  amount   Decimal  @db.Decimal(20, 2)
+  quantity Decimal? @db.Decimal(24, 8)
+  price    Decimal? @db.Decimal(20, 2)
+  category String
+  method   String
+}
+
+model Revision {
+  id       String   @id @default(cuid())
+  entryId  String
+  entry    Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  at       DateTime @default(now())
+  progress Int
+  status   String
+}
+
+model Notification {
+  entryId String  @id
+  entry   Entry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  seen    Boolean @default(false)
+}
+
+model UploadedFile {
+  id      String  @id @default(cuid())
+  userId  String
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryId String?
+  entry   Entry?  @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  name    String
+  mime    String
+  bytes   Bytes
+
+  @@index([userId, entryId])
+}
