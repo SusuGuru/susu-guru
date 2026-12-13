@@ -1,0 +1,205 @@
+.vaultHead,
+.vaultRow,
+.vaultTypes button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.vaultHead h2 {
+  font-size: clamp(1.8rem, 3vw, 2.45rem);
+  margin: 12px 0;
+}
+.vaultHead p {
+  max-width: 54ch;
+}
+.vaultHead > button {
+  flex-shrink: 0;
+}
+.vaultScroll,
+.evidence {
+  max-height: 340px;
+  overflow: auto;
+  margin-top: 12px;
+}
+.vaultRow {
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px solid var(--color-line);
+  padding: 13px 4px;
+}
+.vaultTypes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 9px;
+}
+.vaultTypes button {
+  justify-content: flex-start;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: left;
+}
+.vaultTypes button:hover,
+.vaultRow:hover {
+  background: #f4eee4;
+}
+dialog:has(.studio, .studioTop) {
+  width: min(95vw, 780px);
+}
+.studio,
+.studioEdit,
+.studioTop {
+  display: grid;
+  gap: 15px;
+}
+.studioTop .actions,
+.studio p {
+  margin: 0;
+}
+.studioTop {
+  margin-bottom: 22px;
+}
+.studioEdit fieldset,
+.advice,
+.importBox {
+  padding: 18px;
+  border-radius: 10px;
+  background: #f4efe5;
+}
+.studioEdit fieldset label + label {
+  margin-top: 10px;
+}
+.advice p {
+  margin: 10px 0;
+}
+.studio .evidence {
+  border-block: 1px solid var(--color-line);
+  margin: 0;
+  max-height: 42vh;
+}
+.evidence > div {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--color-line);
+}
+.evidence label {
+  cursor: pointer;
+  min-height: 44px;
+}
+.evidence input {
+  flex-shrink: 0;
+}
+.sourceOptions {
+  margin-left: 32px;
+}
+.sourceOptions summary {
+  font-size: 0.9rem;
+  color: var(--gold);
+}
+.studioBottom {
+  margin-top: 24px;
+}
+.studioBottom button:disabled,
+.studioEdit button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.careerPaper {
+  font-family: Arial, sans-serif;
+  color: #222;
+  background: white;
+  line-height: 1.55;
+  font-size: 1rem;
+}
+.careerPaper h2 {
+  font:
+    600 1.9rem/1.25 Arial,
+    sans-serif;
+}
+.careerPaper h4 {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #aaa;
+}
+.careerPaper section {
+  margin-top: 1rem;
+}
+.careerPaper img {
+  display: block;
+  margin: 12px 0;
+  max-height: 440px;
+  object-fit: contain;
+  break-inside: avoid;
+}
+.careerPaper.Editorial,
+.careerPaper.Editorial h2 {
+  font-family: Georgia, serif;
+}
+.careerPaper.Editorial h2,
+.careerPaper.Editorial h4 {
+  color: #765527;
+}
+.careerPaper.Minimal h4 {
+  font-size: 0.87rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  border: none;
+}
+@media screen {
+  .careerPaper {
+    border: 1px solid var(--color-line);
+    padding: clamp(18px, 4vw, 42px);
+  }
+}
+@media (max-width: 680px) {
+  .vaultHead {
+    display: block;
+  }
+  .vaultHead > button {
+    width: 100%;
+  }
+  .vault .actions {
+    gap: 6px;
+  }
+  .vault .chip {
+    font-size: 0.84rem;
+    padding: 8px;
+  }
+  .vaultTypes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vaultTypes button {
+    font-size: 0.9rem;
+    gap: 5px;
+    padding: 9px;
+  }
+  .studioTop .actions {
+    gap: 7px;
+  }
+  .studioTop .chip {
+    padding: 8px 11px;
+  }
+  dialog:has(.studio, .studioTop) {
+    width: 100%;
+  }
+}
+@media print {
+  dialog:modal:has(.careerPaper) {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .careerPaper {
+    font-size: 11pt;
+  }
+  .careerPaper section {
+    break-inside: auto;
+  }
+  .careerPaper .pre {
+    widows: 3;
+    orphans: 3;
+  }
+  .careerPaper h4 {
+    break-after: avoid;
+  }
+}

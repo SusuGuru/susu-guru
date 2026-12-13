@@ -23,6 +23,20 @@ Use Node 22.15 or a newer supported Node 22 release, npm and Git. Work on a volu
 - Finance summaries use the current month and selected currency. Changing currency does not convert existing records. Link contributions to a savings goal in the same currency. Budget matching uses the exact category, or all expenses for a blank category. Enter positive amounts with a decimal point and at most two decimal places.
 - Journal entries render Markdown after saving. Wait for Saved before leaving. Entries are private to the account. Settings offers JSON export including base64 attachments and permanent account deletion with password confirmation. Protect downloaded exports. No external AI calls run. lib/intelligence.ts defines an optional server-side provider contract.
 
+## Career Vault
+
+Open **Career → Add to vault**. Start with a professional profile for your headline, biography, contact details and skills. Add work experience, internships, volunteering, awards, technical and soft skills, references and projects. Under Work experience use the Date field for the start date. Describe results in your own words. Attach screenshots to projects and work samples. Education, personal growth skills, archive achievements and projects already saved elsewhere are available without re-entry.
+
+Choose **Existing CV** to import selectable text from PDF, DOCX or TXT. Common English section headings populate editable fields. Review detected fields and move unmatched material from notes before saving. The importer runs locally, supports up to 3.5 MB and 30 PDF pages and does not perform OCR. For scanned or complex documents paste the relevant text. Use attachments to retain an original PDF. A DOCX import retains extracted text, not the binary document.
+
+1. Choose **Generate document** and select CV, Portfolio, Cover letter, Professional bio or LinkedIn profile.
+2. Enter the role and employer. Paste or import the vacancy. Supply any additional skills you want checked. Matching uses keyword overlap and a skills dictionary on the device. This is guidance, not a hiring prediction or an external AI service. A missing term may be a synonym or an unrecorded skill. Add it only if true.
+3. Review the selected sources. Previous CVs, references, notes and photos are opt-in. For a portfolio select individual screenshots. For a letter include the recipient and a sentence about your interest. A role title can appear as a target. It is never treated as a job you held.
+4. Generate and review the preview. Choose Classic, Editorial or Minimal. Edit, reorder, add or remove sections. Check all facts before sharing. Use Word for an editable DOCX, Print / Save PDF for the browser print sheet or Copy text for LinkedIn. Disable browser print headers and footers if desired.
+5. Choose **Save version** before closing. Reopen it under Documents, edit and save a new version. Versions preserve text and link to the original photos. Deleting a source photo removes access from past versions, so download copies before deleting source images. Unsaved drafts and job descriptions are not retained. Each saved document is limited to 40,000 serialized characters.
+
+Career Vault uses the existing private Entry and UploadedFile tables. No new migration, external service or AI key is needed. Use the updated lockfile with npm ci and rebuild the application. Never run browser tests against your personal database.
+
 ## GitHub, managed PostgreSQL and Vercel
 
 **Read [the deployment checklist](DEPLOYMENT.md) first.** Use a new random invitation code of at least 32 characters. The Vercel build validates the public HTTPS origin and PostgreSQL TLS settings.

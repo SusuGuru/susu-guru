@@ -2,8 +2,67 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { compose, eligible, matchJob } from "../lib/career";
+import { parseCV } from "../lib/career-files";
+import { documentSchema, formats } from "../lib/document-schema";
+import { blank } from "../lib/model";
 import { money, total, stats, progress, due, type Row } from "../lib/model";
 const row = (data: Partial<Row>) => data as Row;
+test("Career Vault selects relevant evidence, excludes private notes and never fills gaps", () => {
+  const role = row({
+    id: "a",
+    area: "Career",
+    kind: "Work experience",
+    title: "Analyst",
+    date: "2025-01-01",
+    body: "Private salary",
+    details: { Organisation: "Studio", Achievements: "Built SQL reports" },
+    files: [],
+  });
+  const skill = row({
+    ...role,
+    id: "b",
+    title: "French",
+    kind: "Soft skill",
+    details: {},
+  });
+  assert.ok(eligible(role));
+  assert.ok(
+    !eligible(row({ ...role, area: "Journal", kind: "Daily journal" })),
+  );
+  const { ranked, gaps } = matchJob(
+    [skill, role],
+    "Data Analyst",
+    "SQL and Python",
+    "Power BI",
+  );
+  assert.equal(ranked[0].r.id, "a");
+  assert.deepEqual(gaps, ["Python", "Power BI"]);
+  const target = {
+    role: "Analyst",
+    company: "Example",
+    recipient: "Hiring team",
+    motivation: "",
+  };
+  for (const format of formats) {
+    const d = compose(
+      format,
+      [role],
+      { ...blank, name: "Test" },
+      target,
+      [],
+      [],
+    );
+    assert.ok(documentSchema.safeParse(d).success);
+    const text = JSON.stringify(d.sections);
+    assert.match(text, /Built SQL reports/);
+    assert.doesNotMatch(text, /Private salary|Python|Power BI|French/);
+  }
+  assert.deepEqual(
+    parseCV("Skills: SQL\nExperience\nBuilt reports\nReferences\nDo not use"),
+    { Skills: "SQL", "Work experience": "Built reports" },
+  );
+});
 const cash = (amount: string, kind = "Contribution", currency = "GHS") =>
   row({ kind, parentId: "s", finance: { amount, currency } as Row["finance"] });
 test("decimal precision, currency boundaries and negative net", () => {

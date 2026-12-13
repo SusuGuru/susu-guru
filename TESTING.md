@@ -1,3 +1,11 @@
+# Career Vault · 13 December 2026
+
+Tested the production build on Windows against an isolated local PostgreSQL cluster. Next.js compilation, strict TypeScript, ESLint, five unit tests and six Playwright scenarios passed. The production dependency audit reported zero known findings. No schema changes or external AI credentials were required.
+
+The new Chromium phone scenario imported a Word CV, parsed a PDF vacancy, checked matched and missing skills, excluded private notes and references, generated and edited a CV, saved two versions and reopened the original after reload. It checked an exported DOCX for a portfolio image and project text, printed a portfolio to PDF and verified the employer and work evidence in the cover letter. Unit assertions cover all five formats, including professional bio and LinkedIn. The general WebKit and Chromium regressions, API isolation and large export checks passed separately. The two early Career Vault test failures were ambiguous selectors for the vacancy and Preview controls. Both were corrected and rerun.
+
+The browser tests used localhost port 3155 in a separate copy. Use only a disposable database for automated tests. Physical iPhone testing, complex or scanned CV layouts, external applicant tracking systems and rendering in desktop Word were not tested. Generated text uses saved facts, templates and keyword matches. A user should review every document before sharing it.
+
 # Deployment preflight · 12 December 2026
 
 This release was tested locally on Windows, not hosted. The running installation and the database on port 55438 were left in place. The audit initially found zero users, entries and uploaded files in that database. Recheck before cutover. No remote repository or live cloud credentials were configured.

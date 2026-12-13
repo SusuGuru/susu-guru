@@ -1,5 +1,6 @@
 import "@fontsource-variable/outfit";
 import "./globals.css";
+import "./career.css";
 export const metadata = {
   title: "SusuGuru · Becoming Her",
   description: "A private home for intentional growth.",

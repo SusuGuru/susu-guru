@@ -352,12 +352,21 @@ async function mutate(req: NextRequest) {
     const data = entry.parse(input);
     const { area, kind, parentId, pillarId } = data;
     if (
-      !kinds[areas.indexOf(area)]?.includes(kind) ||
+      !(kinds[areas.indexOf(area)]?.includes(kind) || (area === "Career" && kind === "Career document")) ||
       !stages(kind).includes(data.status) ||
       (existing && (existing.kind !== kind || existing.area !== area)) ||
       (data.deadline && data.deadline < data.date)
     )
       return fail("Check the type, status and dates.");
+    if (kind === "Career document") {
+      if (existing) return fail("Save a new version instead of overwriting this document.");
+      const { documentSchema } = await import("@/lib/document-schema");
+      const doc = documentSchema.parse(JSON.parse(data.details.document));
+      const media = doc.sections.flatMap((s) => s.images);
+      if (media.length && await db.uploadedFile.count({where:{userId,id:{in:media},mime:{startsWith:"image/"}}}) !== new Set(media).size)
+        return fail("One or more images are unavailable.");
+      data.details = {document:JSON.stringify(doc)};
+    }
     if (pillarId)
       await db.pillar.findUniqueOrThrow({ where: { userId, id: pillarId } });
     if (kind === "Pillar vision" && !pillarId) return fail("Select a pillar.");

@@ -281,6 +281,7 @@ export function Editor({
     [k, setKind] = useState(draft.kind);
   const [days, setDays] = useState(r?.habit?.weekdays || [0, 1, 2, 3, 4, 5, 6]);
   const [body, setBody] = useState(r?.body || "");
+  const [importMessage, setImportMessage] = useState("");
   const f = r?.finance,
     fin = area === areas[8],
     habit = k === "Habit",
@@ -365,6 +366,33 @@ export function Editor({
             : "Title"}
         <input name="title" required maxLength={240} defaultValue={r?.title} />
       </label>
+      {area === "Career" && !r && (
+        <div className="importBox">
+          <label>Import text from PDF, DOCX or TXT
+            <input type="file" accept=".pdf,.docx,.txt" onChange={async e=>{
+              const file=e.target.files?.[0], form=e.target.form
+              if(!file||!form)return
+              setImportMessage("Reading on this device…")
+              try{
+                const {readText,parseCV}=await import("@/lib/career-files")
+                const text=await readText(file)
+                const title=form.elements.namedItem("title") as HTMLInputElement
+                if(!title.value)title.value=file.name.replace(/\.[^.]+$/,"")
+                setBody(old=>old?[old,text].join("\n\n"):text)
+                if(k==="Existing CV"||k==="CV"){
+                  const parsed=parseCV(text)
+                  for(const [key,value] of Object.entries(parsed)){
+                    const input=form.elements.namedItem(key)
+                    if(input instanceof HTMLTextAreaElement&&!input.value)input.value=value
+                  }
+                  setImportMessage("Review the detected sections below. Move unmatched text into the right fields before saving. The full import stays in your notes.")
+                }else setImportMessage("Imported into notes. Review the text and fill in the relevant fields. Notes are optional when generating.")
+              }catch(err){setImportMessage(err instanceof Error?err.message:"Import failed. Paste the text instead.")}
+            }}/>
+          </label>
+          <p role="status">{importMessage||"Only the extracted text is saved. Attach the original PDF below if you want to keep it."}</p>
+        </div>
+      )}
       <label>
         {area === areas[10]
           ? "Journal entry · Markdown"

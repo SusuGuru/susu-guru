@@ -48,6 +48,8 @@ import {
   type Context,
 } from "@/components/views";
 import { Button } from "@/components/ui/button";
+import { Vault, Studio } from "@/components/career";
+import { eligible } from "@/lib/career";
 const icons = [
   House,
   UserRound,
@@ -227,6 +229,7 @@ export default function Home() {
   const rows = data.rows.filter(
     (r) =>
       (pillar ? r.pillarId === pillar : r.area === current) &&
+      (page !== 7 || !!filter || !!q || (!eligible(r) && r.kind !== "Career document")) &&
       (!filter || r.kind === filter) &&
       matches(r, q),
   );
@@ -383,6 +386,7 @@ export default function Home() {
                 <Calendar c={c} />
               ) : (
                 <>
+                  {page===7 && <Vault c={c} launch={()=>setPanel("studio")}/>}
                   {page === 1 && (
                     <button
                       className="banner"
@@ -437,6 +441,7 @@ export default function Home() {
                       </section>
                     ))}
                   {page === 8 && <Finances c={c} />}
+                  {page===7 && <h3 className="mt-8">Applications &amp; career activity</h3>}
                   <div className="filters">
                     <input
                       value={q}
@@ -453,6 +458,7 @@ export default function Home() {
                       {Array.from(
                         new Set([
                           ...kinds[page],
+                          ...(page===7?["Career document"]:[]),
                           ...data.rows
                             .filter((r) => pillar && r.pillarId === pillar)
                             .map((r) => r.kind),
@@ -483,7 +489,7 @@ export default function Home() {
                               : "Where would you like to begin?"}
                           </h3>
                           <div className="actions">
-                            {kinds[page]
+                            {(page===7&&!filter ? ["Application","Interview","Follow-up","Contact"] : kinds[page])
                               .filter((t) => !filter || filter === t)
                               .map((t) => (
                                 <button
@@ -593,7 +599,9 @@ export default function Home() {
             </>
           )}
           {draft && <Editor draft={draft} data={data} commit={commit} />}
-          {selected && <Detail c={c} r={selected} />}
+          {panel==="studio" || selected?.kind==="Career document"
+            ? <Studio c={c} row={selected}/>
+            : selected && <Detail c={c} r={selected} />}
           {alert}
         </Modal>
       ) : (
